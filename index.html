@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Bayrak Oyunu</title>
+<style>
+body { font-family: Arial; text-align:center; background:#f0f0f0; margin:50px; }
+img { width:220px; height:150px; margin:20px; }
+button { padding:10px 20px; margin:5px; cursor:pointer; border-radius:8px; border:none; background:#3498db; color:white; transition:.3s; }
+button:hover { background:#2980b9; }
+</style>
+</head>
+<body>
+<h1>🌍 Bayrak Oyunu</h1>
+<p id="score">Puan: 0</p>
+<img id="flag" src="" alt="Bayrak">
+<div id="options"></div>
+<p id="result"></p>
+
+<script>
+const countries = [
+  { code:"tr", name:"Türkiye" },{ code:"us", name:"ABD" },{ code:"de", name:"Almanya" },{ code:"fr", name:"Fransa" },
+  { code:"it", name:"İtalya" },{ code:"br", name:"Brezilya" },{ code:"jp", name:"Japonya" },{ code:"cn", name:"Çin" },
+  { code:"ru", name:"Rusya" },{ code:"in", name:"Hindistan" },{ code:"gb", name:"İngiltere" },{ code:"es", name:"İspanya" },
+  { code:"ca", name:"Kanada" },{ code:"au", name:"Avustralya" },{ code:"mx", name:"Meksika" },{ code:"ar", name:"Arjantin" },
+  { code:"za", name:"Güney Afrika" },{ code:"se", name:"İsveç" },{ code:"no", name:"Norveç" },{ code:"fi", name:"Finlandiya" },
+  { code:"dk", name:"Danimarka" },{ code:"be", name:"Belçika" },{ code:"nl", name:"Hollanda" },{ code:"ch", name:"İsviçre" },
+  { code:"pl", name:"Polonya" },{ code:"gr", name:"Yunanistan" },{ code:"pt", name:"Portekiz" },{ code:"cz", name:"Çekya" },
+  { code:"hu", name:"Macaristan" },{ code:"ie", name:"İrlanda" },{ code:"at", name:"Avusturya" },{ code:"tr", name:"Türkiye" },
+  { code:"kr", name:"Güney Kore" },{ code:"sg", name:"Singapur" },{ code:"my", name:"Malezya" },{ code:"th", name:"Tayland" },
+  { code:"id", name:"Endonezya" },{ code:"ph", name:"Filipinler" },{ code:"vn", name:"Vietnam" },{ code:"pk", name:"Pakistan" },
+  { code:"eg", name:"Mısır" },{ code:"sa", name:"Suudi Arabistan" },{ code:"ua", name:"Ukrayna" },{ code:"ro", name:"Romanya" },
+  { code:"bg", name:"Bulgaristan" },{ code:"rs", name:"Sırbistan" },{ code:"hr", name:"Hırvatistan" },{ code:"si", name:"Slovenya" },
+  { code:"sk", name:"Slovakya" },{ code:"lt", name:"Litvanya" },{ code:"lv", name:"Letonya" },{ code:"ee", name:"Estonya" },
+  { code:"is", name:"İzlanda" },{ code:"tr", name:"Türkiye" },{ code:"il", name:"İsrail" },{ code:"ir", name:"İran" },
+  { code:"iq", name:"Irak" },{ code:"sy", name:"Suriye" },{ code:"jo", name:"Ürdün" },{ code:"lb", name:"Lübnan" },
+  { code:"kw", name:"Kuveyt" },{ code:"om", name:"Umman" },{ code:"ae", name:"BAE" },{ code:"qa", name:"Katar" },
+  { code:"bh", name:"Bahreyn" },{ code:"ye", name:"Yemen" },{ code:"dz", name:"Cezayir" },{ code:"ma", name:"Fas" },
+  { code:"tn", name:"Tunus" },{ code:"ly", name:"Libya" },{ code:"sd", name:"Sudan" },{ code:"et", name:"Etiyopya" },
+  { code:"ke", name:"Kenya" },{ code:"ug", name:"Uganda" },{ code:"tz", name:"Tanzanya" },{ code:"ng", name:"Nijerya" },
+  { code:"gh", name:"Gana" },{ code:"sn", name:"Senegal" },{ code:"cm", name:"Kamerun" },{ code:"ci", name:"Fildişi Sahili" },
+  { code:"ml", name:"Mali" },{ code:"bf", name:"Burkina Faso" },{ code:"ne", name:"Nijer" },{ code:"td", name:"Çad" },
+  { code:"so", name:"Somali" },{ code:"mg", name:"Madagaskar" },{ code:"nz", name:"Yeni Zelanda" },{ code:"fj", name:"Fiji" },
+  { code:"pg", name:"Papua Yeni Gine" },{ code:"ws", name:"Samoa" },{ code:"sb", name:"Solomon Adaları" },{ code:"vu", name:"Vanuatu" },
+  { code:"mh", name:"Marshall Adaları" },{ code:"tl", name:"Doğu Timor" },{ code:"bn", name:"Brunei" },{ code:"kh", name:"Kamboçya" },
+  { code:"la", name:"Laos" },{ code:"mm", name:"Myanmar" },{ code:"np", name:"Nepal" },{ code:"bt", name:"Butan" },
+  { code:"lk", name:"Sri Lanka" },{ code:"mv", name:"Maldivler" },{ code:"pk", name:"Pakistan" },{ code:"af", name:"Afganistan" },
+  { code:"mn", name:"Moğolistan" },{ code:"kz", name:"Kazakistan" },{ code:"uz", name:"Özbekistan" },{ code:"tj", name:"Tacikistan" },
+  { code:"kg", name:"Kırgızistan" },{ code:"tm", name:"Türkmenistan" },{ code:"am", name:"Ermenistan" },{ code:"az", name:"Azerbaycan" },
+  { code:"ge", name:"Gürcistan" },{ code:"md", name:"Moldova" },{ code:"by", name:"Belarus" },{ code:"lt", name:"Litvanya" },
+  { code:"lv", name:"Letonya" },{ code:"ee", name:"Estonya" },{ code:"ua", name:"Ukrayna" },{ code:"tr", name:"Türkiye" },
+  { code:"cl", name:"Şili" },{ code:"pe", name:"Peru" },{ code:"co", name:"Kolombiya" },{ code:"ve", name:"Venezuela" },
+  { code:"ec", name:"Ekvador" },{ code:"bo", name:"Bolivya" },{ code:"py", name:"Paraguay" },{ code:"uy", name:"Uruguay" },
+  { code:"gy", name:"Guyana" },{ code:"sr", name:"Surinam" },{ code:"fk", name:"Falkland Adaları" },{ code:"ca", name:"Kanada" },
+  { code:"us", name:"ABD" },{ code:"mx", name:"Meksika" },{ code:"cu", name:"Küba" },{ code:"ht", name:"Haiti" },
+  { code:"do", name:"Dominik Cumhuriyeti" },{ code:"jm", name:"Jamaika" },{ code:"bb", name:"Barbados" },{ code:"bs", name:"Bahamalar" }
+];
+
+let score=0, currentQuestion;
+
+function getRandomQuestion(){
+  let correct = countries[Math.floor(Math.random()*countries.length)];
+  let options = [correct];
+  while(options.length<4){
+    let rand=countries[Math.floor(Math.random()*countries.length)];
+    if(!options.includes(rand)) options.push(rand);
+  }
+  options.sort(()=>Math.random()-0.5);
+  return { flag:`https://flagcdn.com/w320/${correct.code}.png`, answer:correct.name, options:options.map(c=>c.name) };
+}
+
+function loadQuestion(){
+  currentQuestion=getRandomQuestion();
+  document.getElementById("flag").src=currentQuestion.flag;
+  let container=document.getElementById("options");
+  container.innerHTML="";
+  currentQuestion.options.forEach(opt=>{
+    let btn=document.createElement("button");
+    btn.textContent=opt;
+    btn.onclick=()=>checkAnswer(opt);
+    container.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected){
+  let correct=currentQuestion.answer;
+  let buttons=document.querySelectorAll("button");
+  buttons.forEach(btn=>btn.disabled=true);
+  buttons.forEach(btn=>{
+    if(btn.textContent===correct) btn.style.backgroundColor="green";
+    else if(btn.textContent===selected) btn.style.backgroundColor="red";
+  });
+  if(selected===correct){ score++; document.getElementById("result").textContent="✅ Doğru!"; }
+  else document.getElementById("result").textContent="❌ Yanlış! Doğru: "+correct;
+  document.getElementById("score").textContent="Puan: "+score;
+  setTimeout(()=>{ document.getElementById("result").textContent=""; loadQuestion(); }, 1500);
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
